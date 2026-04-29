@@ -1,55 +1,83 @@
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 
 const Navbar = ({ user, handleLogin, handleLogout }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
 
   const navigate = useNavigate();
+  const location = useLocation();
 
-  /* ✅ SCROLL FUNCTION */
-  const handleAboutClick = () => {
-    if (window.location.pathname !== "/") {
-      navigate("/#about");
+  const scrollToSection = (id) => {
+    setIsMenuOpen(false);
+
+    if (location.pathname !== "/") {
+      navigate("/");
+      setTimeout(() => {
+        document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+      }, 200);
     } else {
-      const el = document.getElementById("about");
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth" });
-      }
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
     }
   };
 
+  const isActive = (path) => location.pathname === path;
+
   return (
-   <nav className="sticky top-0 z-50 w-full p-4 bg-white/90 backdrop-blur-md border-b border-gray-200 text-black">
-      <div className="max-w-6xl mx-auto flex justify-between items-center">
+    <nav className="sticky top-0 z-50 w-full bg-gradient-to-r from-white via-blue-50 to-white backdrop-blur-md border-b border-gray-200 text-slate-800 shadow-sm">
+
+      <div className="max-w-6xl mx-auto flex justify-between items-center px-4 py-3">
 
         {/* Logo */}
         <div
-          className="text-xl font-bold cursor-pointer"
+          className="text-xl font-bold cursor-pointer text-blue-600"
           onClick={() => navigate("/")}
         >
           MindCare AI
         </div>
 
         {/* Desktop Menu */}
-        <div className="hidden md:flex space-x-6">
-          <Link to="/" className="hover:text-red-500">Home</Link>
-          <Link to="/dashboard" className="hover:text-red-500">Dashboard</Link>
-          <Link to="/#explore" className="hover:text-red-500">Explore</Link>
+        <div className="hidden md:flex space-x-6 items-center text-sm">
 
-          {/* ✅ FIXED ABOUT */}
-          <button onClick={handleAboutClick} className="hover:text-red-500">
-  About Us
-</button>
+          <Link
+            to="/"
+            className={isActive("/") ? "text-blue-500 font-semibold" : "hover:text-blue-500"}
+          >
+            Home
+          </Link>
 
-          
-          <Link to="/chat" className="hover:text-red-500">AI Chat</Link>
-          <Link to="/sos" className="text-red-500 font-bold">
+          <Link
+            to="/dashboard"
+            className={isActive("/dashboard") ? "text-blue-500 font-semibold" : "hover:text-blue-500"}
+          >
+            Dashboard
+          </Link>
+
+          <button onClick={() => scrollToSection("explore")} className="hover:text-blue-500">
+            Explore
+          </button>
+
+          <button onClick={() => scrollToSection("about")} className="hover:text-blue-500">
+            About Us
+          </button>
+
+          <Link
+            to="/chat"
+            className={isActive("/chat") ? "text-blue-500 font-semibold" : "hover:text-blue-500"}
+          >
+            AI Chat
+          </Link>
+
+          <Link
+            to="/sos"
+            className={isActive("/sos") ? "text-blue-500 font-semibold" : "hover:text-blue-500"}
+          >
             SOS
           </Link>
+
         </div>
 
-        {/* RIGHT SIDE */}
+        {/* Right Side */}
         <div className="hidden md:flex items-center gap-4 relative">
 
           {user ? (
@@ -58,7 +86,7 @@ const Navbar = ({ user, handleLogin, handleLogout }) => {
                 src={user.photoURL}
                 alt="Profile"
                 onClick={() => setIsProfileOpen(!isProfileOpen)}
-                className="w-9 h-9 rounded-full cursor-pointer border-2 border-gray-300"
+                className="w-9 h-9 rounded-full cursor-pointer border border-gray-300 hover:scale-105 transition"
               />
 
               {isProfileOpen && (
@@ -72,10 +100,7 @@ const Navbar = ({ user, handleLogin, handleLogout }) => {
                     Settings
                   </a>
 
-                  <button
-                    className="w-full text-left px-3 py-2 rounded hover:bg-gray-100"
-                    onClick={() => alert("Toggle Theme")}
-                  >
+                  <button className="w-full text-left px-3 py-2 rounded hover:bg-gray-100">
                     Theme
                   </button>
 
@@ -93,7 +118,7 @@ const Navbar = ({ user, handleLogin, handleLogout }) => {
           ) : (
             <button
               onClick={handleLogin}
-              className="bg-blue-500 text-white px-4 py-2 rounded"
+              className="bg-blue-500 text-white px-4 py-2 rounded-lg hover:bg-blue-600 transition"
             >
               Login
             </button>
@@ -102,28 +127,24 @@ const Navbar = ({ user, handleLogin, handleLogout }) => {
         </div>
 
         {/* Mobile Menu Button */}
-        <div className="md:hidden">
+        <div className="md:hidden text-2xl">
           <button onClick={() => setIsMenuOpen(!isMenuOpen)}>☰</button>
         </div>
+
       </div>
 
       {/* MOBILE MENU */}
       {isMenuOpen && (
-        <div className="md:hidden p-4 space-y-2">
+        <div className="md:hidden p-4 space-y-3 bg-white border-t border-gray-200">
 
           <Link to="/" onClick={() => setIsMenuOpen(false)}>Home</Link>
           <Link to="/dashboard" onClick={() => setIsMenuOpen(false)}>Dashboard</Link>
-          <Link to="/#explore" onClick={() => setIsMenuOpen(false)}>Explore</Link>
 
-          {/* ✅ FIXED ABOUT (MOBILE) */}
-          <button onClick={handleAboutClick} className="block text-left w-full">
-            About Us
-          </button>
+          <button onClick={() => scrollToSection("explore")}>Explore</button>
+          <button onClick={() => scrollToSection("about")}>About Us</button>
 
           <Link to="/chat" onClick={() => setIsMenuOpen(false)}>AI Chat</Link>
-          <Link to="/sos" className="text-red-500 font-bold" onClick={() => setIsMenuOpen(false)}>
-            SOS
-          </Link>
+          <Link to="/sos" onClick={() => setIsMenuOpen(false)}>SOS</Link>
 
           <hr />
 
@@ -131,13 +152,14 @@ const Navbar = ({ user, handleLogin, handleLogout }) => {
             <>
               <a href="/profile">Profile</a>
               <a href="/settings">Settings</a>
-              <button>Theme</button>
               <button onClick={handleLogout} className="text-red-500">
                 Logout
               </button>
             </>
           ) : (
-            <button onClick={handleLogin}>Login</button>
+            <button onClick={handleLogin} className="text-blue-500">
+              Login
+            </button>
           )}
 
         </div>

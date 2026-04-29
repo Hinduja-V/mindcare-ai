@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
-/* If you want to define custom theme colors, you do it like this in v4 */
-@theme {
+/* Define custom theme variables */
+:root {
   --color-low-stress: #10b981;
   --color-medium-stress: #f59e0b;
   --color-high-stress: #ef4444;
